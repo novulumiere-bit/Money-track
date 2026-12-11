@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Money Track</title>
+<meta name="claude:search" content="Money Track est un journal numérique simplifié de comptabilité en FCFA pour les novices et les petites entités. On y note entrées, dépenses et transferts entre comptes (espèces, MTN MoMo, Airtel Money, banque), on suit un objectif d’épargne et on lit des bilans. Interface claire pour téléphone, proche d’une application fintech.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f3f5fa;--grad:linear-gradient(180deg,#e9edf8 0,#f3f5fa 260px,#fbfcfe 540px);--card:#fff;--line:#e6e9f1;--blue:#111218;--txt:#111218;--mut:#6b6f7b;--in:#15803d;--out:#dc2626;--ink:#111218;--inktxt:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0b0e;--grad:linear-gradient(180deg,#1a1b21,#0b0b0e 55%);--card:#16171c;--line:#2a2c35;--txt:#fff;--mut:#9a9ea9;--in:#22c55e;--out:#f87171;--ink:#33353f;--blue:#fff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b0b0e;--grad:linear-gradient(180deg,#1a1b21,#0b0b0e 55%);--card:#16171c;--line:#2a2c35;--txt:#fff;--mut:#9a9ea9;--in:#22c55e;--out:#f87171;--ink:#33353f;--blue:#fff;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg) var(--grad) no-repeat;color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.4;min-height:100vh}
+main{max-width:520px;margin:0 auto;padding:18px 16px 170px}
+h1{font-size:13px;letter-spacing:.2em;color:var(--blue);margin:0 0 14px;font-weight:700}
+h2{font-size:15px;color:var(--mut);font-weight:600;margin:22px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px}
+.big{font-size:38px;font-weight:700;margin:2px 0 0;letter-spacing:-.02em}
+.mut{color:var(--mut);font-size:13px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.in{color:var(--in)}.out{color:var(--out)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dot{width:34px;height:34px;border-radius:50%;background:var(--line);display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;margin-right:10px;flex:none}
+.btn{background:var(--ink);color:var(--inktxt);border:0;border-radius:14px;padding:13px 16px;font-size:15px;font-weight:600;width:100%}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--mut)}
+.sm{width:auto;padding:6px 10px;font-size:13px;border-radius:9px}
+input,select,textarea{width:100%;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:11px;font-size:16px;margin:4px 0 10px;font-family:inherit}
+label{font-size:13px;color:var(--mut)}
+.qa{position:fixed;left:0;right:0;bottom:calc(74px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:520px;margin:0 auto;padding:0 16px;z-index:4}
+.qa .btn{box-shadow:0 8px 22px #0b133033}
+.qa .bl{background:var(--blue);color:#fff}
+nav{position:fixed;left:16px;right:16px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:488px;margin:0 auto;background:var(--ink);border-radius:30px;display:flex;padding:6px;z-index:5}
+nav button{flex:1;background:none;border:0;color:#ffffffa0;font-size:12px;padding:10px 0;border-radius:24px}
+nav button.on{background:#ffffff26;color:#fff;font-weight:700}
+.seg{display:flex;gap:6px;margin-bottom:12px}
+.seg button{flex:1;padding:10px 4px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--mut);font-size:14px}
+.seg button.on{background:var(--ink);border-color:var(--ink);color:var(--inktxt)}
+#sheet{position:fixed;inset:0;background:#0008;z-index:10;display:none;align-items:flex-end}
+#sheet.open{display:flex}
+#sheet>div{background:var(--bg);border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));width:100%;max-width:520px;margin:0 auto;max-height:92%;overflow:auto}
+.bar{height:8px;border-radius:4px;background:var(--line);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue);border-radius:4px}
+.err{color:var(--out);font-size:13px;min-height:18px}
+.pills{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}
+.pill{border:1px solid var(--txt);border-radius:20px;padding:3px 10px;font-size:11px;opacity:.8}
+.big{font-size:52px;font-weight:600;letter-spacing:-.04em;line-height:1.05}
+.cur{display:inline-block;border:1px solid var(--line);background:#ffffff80;border-radius:10px;padding:2px 8px;font-size:12px;vertical-align:middle;margin-left:8px;font-weight:600;letter-spacing:0}
+.chart{display:flex;align-items:flex-end;gap:6px;margin:16px 0 4px;height:150px}
+.chart>div{flex:1;border-radius:16px 16px 0 0;padding:8px;color:#fff;font-size:13px;font-weight:600;display:flex;flex-direction:column;justify-content:flex-end}
+.chart small{font-weight:400;font-size:10px;opacity:.85;margin-bottom:auto;word-break:break-all}
+.sheetbg{background:var(--card);margin:18px -16px 0;padding:14px 16px 12px;border-radius:30px 30px 0 0;min-height:60vh}
+.sheetbg .card{background:var(--bg);border:0}
+.sh{display:flex;justify-content:space-between;align-items:center;margin:18px 0 6px}
+.sh span{font-size:17px;font-weight:600}
+.plus{width:30px;height:30px;border-radius:50%;background:var(--bg);border:0;color:var(--txt);font-size:18px;line-height:1}
+.li{padding:11px 0;border-bottom:1px solid var(--line)}
+.dot{background:color-mix(in srgb,var(--blue) 18%,var(--card))}
+nav button{display:flex;flex-direction:column;align-items:center;font-size:10px;padding:6px 0}
+nav button.on{background:#fff;color:#111218}
+.ic{font-size:18px;line-height:1.2;font-weight:400}
+.btn:disabled{opacity:.45}
+body.home{background:var(--bg) var(--grad) no-repeat}
+.datel{font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.15;margin-bottom:16px}
+.datel small{display:block;font-size:14px;font-weight:600;opacity:.85;margin-bottom:2px;letter-spacing:0}
+.li .mut{color:var(--txt);opacity:.75}
+.dh{font-weight:700;font-size:15px;margin:18px 0 2px}
+
+.qa{display:flex;align-items:center;background:var(--ink);border-radius:30px;padding:6px;left:16px;right:16px;max-width:488px;gap:0}
+.qa button{flex:1;background:none;border:0;color:#fff;font-size:15px;font-weight:600;padding:14px 0}
+.qa .mid{flex:none;width:44px;height:44px;border-radius:50%;background:#fff;color:#111218;padding:0;font-size:18px}
+</style>
+</head>
+<body>
+<main id="v"></main>
+<div class="qa" id="qa"><button data-a="add" data-v="out">Dépense</button><button class="mid" data-a="add" data-v="tr" aria-label="Transfert">⇄</button><button data-a="add" data-v="in">Entrée</button></div>
+<nav id="nav"></nav>
+<div id="sheet"><div id="form"></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+var sb=supabase.createClient("https://qoxbxbbiahkaaucdyexs.supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFveGJ4YmJpYWhrYWF1Y2R5ZXhzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MjQwMDcsImV4cCI6MjExMjUwMDAwN30.m668Hsm-jxnHb3yCUPYTAA0CXIPurwAlc3F4rr9qsAU");
+var CATS={out:["Alimentation","Transport","Logement","Santé","Communication","Loisirs","Autre"],"in":["Salaire","Vente","Don","Autre"]};
+var TABS=[["home","Accueil","⌂"],["ops","Opérations","≡"],["rep","Bilans","◔"],["set","Réglages","⚙︎"]];
+var S={accounts:[],ops:[],goal:null,last:"",plan:"basic",seen:0},U=null,busy=true,am="",amail="";
+try{S.seen=+localStorage.getItem("mt_seen")||0}catch(e){}
+var tab="home",per="day",ref="",type="out",confirm1="",err="";
+var LIM=5;
+function pro(){return S.plan!="basic"}
+function lockCard(t){return'<div class="card"><b>🔒 '+t+'</b><p class="mut">Cette fonction fait partie de l’offre Premium.</p><button class="btn" data-a="plans">Voir les offres</button></div>'}
+function hist(){if(pro())return sorted();var d=new Date();d.setDate(d.getDate()-30);var c=iso(d);return sorted().filter(function(o){return o.date>=c})}
+function histNote(){return !pro()&&hist().length<S.ops.length?lockCard("Historique complet"):""}
+function plan(n,p,l,on,k){return'<div class="card"><div class="row"><b>'+n+'</b><span>'+p+'</span></div><ul class="mut" style="padding-left:18px;margin:8px 0">'+l.map(function(x){return"<li>"+x+"</li>"}).join("")+'</ul>'+(on?'<div class="mut"><b>Votre offre actuelle</b></div>':k=="premium"?'<button class="btn ghost" disabled>Paiement bientôt disponible</button>':k=="pme"?'<button class="btn ghost" disabled>Bientôt disponible</button>':'')+"</div>"}
+function planSheet(){var c=S.plan;open('<h2 style="margin-top:0">Nos offres</h2><p class="mut">Les prix sont des hypothèses en cours de test. Aucun paiement n’est demandé dans cette version.</p>'+plan("Basic","Gratuit",["Entrées, dépenses et transferts","Jusqu’à 5 comptes (espèces, MoMo, banque…)","Bilan journalier","Historique des 30 derniers jours","1 objectif d’épargne","Sauvegarde de vos données"],c=="basic","basic")+plan("Premium","1 500 FCFA / mois",["Tout le Basic","Bilans hebdomadaires et mensuels","Historique complet","Comptes illimités","Export CSV (PDF et Excel bientôt)","Plusieurs objectifs d’épargne (bientôt)"],c=="premium","premium")+plan("PME","2 000 FCFA / mois",["Tout le Premium","Plusieurs utilisateurs (bientôt)","Rapports pour comptable (bientôt)","Suivi par produit ou client (bientôt)"],false,"pme")+'<p class="mut">Le paiement par Mobile Money sera ajouté bientôt. Vous verrez toujours le prix avant de payer.</p><button class="btn ghost" data-a="close">Fermer</button>')}
+function trustSheet(){S.seen=1;save();open('<h2 style="margin-top:0">Notre engagement</h2>'+[["Votre argent reste le vôtre","Money Track ne détient, ne reçoit et ne transfère aucun argent. Ce n’est ni une banque, ni un portefeuille électronique."],["Nous ne demandons aucun accès","Jamais de code PIN, de mot de passe ou de lien avec votre banque ou votre Mobile Money. Vous saisissez vos opérations vous-même."],["Vos données vous appartiennent","Vous pouvez les copier et tout effacer quand vous voulez. Nous ne demandons que votre e-mail pour créer le compte."],["Où sont vos données","Elles sont enregistrées sur un serveur sécurisé chez notre prestataire (Supabase), hors du Congo, et liées à votre compte : les autres utilisateurs ne peuvent pas les lire. Nous nous engageons à ne jamais les vendre ni les partager."],["Pas de promesses d’argent facile","Money Track est un outil de suivi. Il ne promet aucun rendement et ne conseille aucun placement."],["Le Basic reste gratuit","Premium est un choix. Vous voyez le prix avant tout paiement, et aucun paiement n’existe dans cette version."]].map(function(x){return'<div class="card"><b>'+x[0]+'</b><p class="mut" style="margin:4px 0 0">'+x[1]+"</p></div>"}).join("")+'<button class="btn" data-a="close">J’ai compris</button>')}
+function save(){try{localStorage.setItem("mt_seen",S.seen)}catch(e){}}
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+var today=iso(new Date());ref=today;
+function fmtDate(s){var d=new Date(s+"T00:00:00");if(isNaN(d))return s;var y=new Date();y.setDate(y.getDate()-1);if(s==today)return"Aujourd’hui";if(s==iso(y))return"Hier";return d.toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"})}
+function longDate(s){var t=new Date(s+"T00:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});return t.charAt(0).toUpperCase()+t.slice(1)}
+function fmt(n){return new Intl.NumberFormat("fr-FR").format(Math.round(n)).replace(/[\u202f\u00a0]/g," ")+" FCFA"}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function an(id){var a=S.accounts.filter(function(x){return x.id==id})[0];return a?a.name:"?"}
+function eff(o,id){var a=+o.amount;if(o.type=="in")return o.acc==id?a:0;if(o.type=="out")return o.acc==id?-a:0;return(o.acc==id?-a:0)+(o.to==id?a:0)}
+function bal(id,before){var b=+S.accounts.filter(function(x){return x.id==id})[0].initial;S.ops.forEach(function(o){if(!before||o.date<before)b+=eff(o,id)});return b}
+function total(before){return S.accounts.reduce(function(s,a){return s+bal(a.id,before)},0)}
+function range(){var d=new Date(ref+"T00:00:00"),f,t;if(per=="day"){f=t=ref}else if(per=="week"){var m=new Date(d);m.setDate(d.getDate()-((d.getDay()+6)%7));var e=new Date(m);e.setDate(m.getDate()+6);f=iso(m);t=iso(e)}else{f=iso(new Date(d.getFullYear(),d.getMonth(),1));t=iso(new Date(d.getFullYear(),d.getMonth()+1,0))}return[f,t]}
+function opRow(o){var s=o.type=="in"?"+":o.type=="out"?"−":"",c=o.type=="in"?"in":o.type=="out"?"out":"";var sub=o.type=="tr"?an(o.acc)+" → "+an(o.to):an(o.acc)+" · "+esc(o.cat||"");return'<div class="li row"><div><div>'+esc(o.desc||(o.type=="tr"?"Transfert":o.cat))+'</div><div class="mut">'+sub+" · "+fmtDate(o.date)+'</div></div><div style="text-align:right"><div class="'+c+'">'+s+fmt(o.amount)+'</div>'+(tab=="ops"?'<button class="btn ghost sm" data-a="del" data-id="'+o.id+'">'+(confirm1==o.id?"Confirmer ?":"Supprimer")+"</button>":"")+"</div></div>"}
+function sorted(){return S.ops.slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:b.id>a.id?1:-1})}
+function goalCard(){var g=S.goal;if(!g)return'<div class="card"><b>Mon objectif d’épargne</b><p class="mut">Fixez un montant à mettre de côté pour un projet et suivez votre progression.</p><button class="btn" data-a="goal">Créer mon objectif</button></div>';
+var p=Math.min(100,Math.round(g.saved/g.target*100)),r=Math.max(0,g.target-g.saved);return'<div class="card"><div class="row"><b>'+esc(g.name)+'</b><span class="mut">'+p+" %</span></div><div class='bar'><i style='width:"+p+"%'></i></div><div class='row' style='margin-top:8px'><span class='mut'>Épargné : "+fmt(g.saved)+"</span><span class='mut'>Reste : "+fmt(r)+"</span></div><button class='btn ghost' style='margin-top:10px' data-a='goal'>Mettre de côté / modifier</button></div>"}
+function home(){var i=0,o=0,mi=0,mo=0;S.ops.forEach(function(x){if(x.date==today){if(x.type=="in")i+=+x.amount;if(x.type=="out")o+=+x.amount}if(x.date.slice(0,7)==today.slice(0,7)){if(x.type=="in")mi+=+x.amount;if(x.type=="out")mo+=+x.amount}});
+var n=function(v){return fmt(v).replace(" FCFA","")},mx=Math.max(mi,mo,Math.abs(total()),1),ht=function(v){return Math.max(60,Math.round(Math.abs(v)/mx*150))};var h='<div class="pills"><b style="letter-spacing:.2em;color:var(--blue);font-size:13px">MONEY TRACK</b><span class="pill">'+(pro()?"Premium":"Basic")+'</span></div><div class="datel"><small>Aujourd’hui</small>'+longDate(today)+'</div><div class="mut">Solde total</div><div class="big">'+n(total())+'<span class="cur">FCFA</span></div>';
+h+='<div class="chart"><div style="height:'+ht(mi)+'px;background:#a3a3a3"><small>'+n(mi)+'</small>Entrées</div><div style="height:'+ht(mo)+'px;background:#5b5b5b"><small>'+n(mo)+'</small>Dépenses</div><div style="height:'+ht(total())+'px;background:#1a1a1a"><small>'+n(total())+'</small>Solde</div></div><div class="mut">Ce mois-ci</div>';
+h+='<div class="sheetbg"><div class="sh"><span>Mes comptes</span><button class="plus" data-a="tab" data-v="set" aria-label="Gérer les comptes">+</button></div>'+S.accounts.map(function(a){return'<div class="li row"><div style="display:flex;align-items:center"><span class="dot">'+esc(a.name.charAt(0).toUpperCase())+"</span>"+esc(a.name)+"</div><b>"+fmt(bal(a.id))+"</b></div>"}).join("");
+h+='<div class="grid"><div class="card"><div class="mut">Entrées du jour</div><div class="in">'+fmt(i)+'</div></div><div class="card"><div class="mut">Dépenses du jour</div><div class="out">'+fmt(o)+"</div></div></div>";
+h+='<div class="sh"><span>Épargne</span></div>'+goalCard();
+h+='<div class="sh"><span>Dernières opérations</span></div>'+(S.ops.length?sorted().slice(0,5).map(opRow).join(""):'<p class="mut">Aucune opération. Renseignez vos soldes de départ dans Réglages, puis ajoutez une entrée ou une dépense.</p>');h+='<div style="text-align:center;margin-top:18px"><button class="btn ghost sm" data-a="trust">🔒 Notre engagement</button></div></div>';return h}
+function ops(){var last="";return"<h1>OPÉRATIONS</h1>"+(S.ops.length?hist().map(function(o){var hd=o.date!=last?'<div class="dh">'+(o.date==today?"Aujourd’hui · ":"")+longDate(o.date)+"</div>":"";last=o.date;return hd+opRow(o)}).join(""):'<p class="mut">Aucune opération enregistrée.</p>')+histNote()}
+function rep(){var r=range(),f=r[0],t=r[1],ini=total(f),i=0,o=0,tr=0,cats={};S.ops.forEach(function(x){if(x.date>=f&&x.date<=t){var a=+x.amount;if(x.type=="in")i+=a;else if(x.type=="out"){o+=a;cats[x.cat]=(cats[x.cat]||0)+a}else tr+=a}});
+var h='<h1>BILANS</h1><div class="seg">'+[["day","Jour"],["week","Semaine"],["month","Mois"]].map(function(p){return'<button class="'+(per==p[0]?"on":"")+'" data-a="per" data-v="'+p[0]+'">'+p[1]+(p[0]!="day"&&!pro()?" 🔒":"")+"</button>"}).join("")+'</div><label>Date de référence</label><input type="date" value="'+ref+'" data-a="ref">';
+if(per!="day"&&!pro())return h+lockCard("Bilans hebdomadaires et mensuels détaillés");h+='<div class="mut">Période : '+fmtDate(f)+(f!=t?" au "+fmtDate(t):"")+'</div><div class="card" style="margin-top:8px">';
+[["Solde initial",fmt(ini),""],["Total des entrées","+"+fmt(i),"in"],["Total des dépenses","−"+fmt(o),"out"],["Transferts effectués",fmt(tr),""]].forEach(function(r){h+='<div class="row" style="padding:6px 0"><span class="mut">'+r[0]+'</span><span class="'+r[2]+'">'+r[1]+"</span></div>"});
+h+='<div class="row" style="padding:10px 0 0;border-top:1px solid var(--line);margin-top:6px"><b>Solde final</b><b>'+fmt(ini+i-o)+"</b></div></div>";
+var k=Object.keys(cats).sort(function(a,b){return cats[b]-cats[a]});
+if(k.length){h+="<h2>Dépenses par catégorie</h2>";k.forEach(function(c){h+='<div class="card"><div class="row"><span>'+esc(c)+'</span><span class="out">'+fmt(cats[c])+'</span></div><div class="bar"><i style="width:'+Math.round(cats[c]/o*100)+'%;background:var(--out)"></i></div></div>'})}
+return h+'<p class="mut">Une baisse du solde n’est pas forcément une perte : un transfert entre vos comptes n’est pas une dépense.</p>'}
+function setg(){var h='<h1>RÉGLAGES</h1><div class="card"><b>Mon offre : '+({basic:"Basic",premium:"Premium",pme:"PME"}[S.plan]||"Basic")+'</b><div class="mut">'+(pro()?"Toutes les fonctions Premium sont actives.":"Passez à Premium pour les bilans détaillés et l’historique complet.")+'</div><button class="btn" style="margin-top:10px" data-a="plans">Voir les offres</button><button class="btn ghost" style="margin-top:8px" data-a="trust">Notre engagement</button></div><h2>Mes comptes et soldes de départ</h2><p class="mut">Pour la banque, saisissez le solde que vous voyez dans votre relevé.</p>';
+S.accounts.forEach(function(a){h+='<div class="card"><label>Nom</label><input value="'+esc(a.name)+'" data-a="aname" data-id="'+a.id+'"><label>Solde initial (FCFA)</label><input type="number" inputmode="numeric" value="'+a.initial+'" data-a="ainit" data-id="'+a.id+'"><div class="row"><span class="mut">Solde actuel : '+fmt(bal(a.id))+'</span><button class="btn ghost sm" data-a="adel" data-id="'+a.id+'">'+(confirm1==a.id?"Confirmer ?":"Supprimer")+"</button></div></div>"});
+h+='<div class="card"><label>Nouveau compte</label><input id="newacc" placeholder="Ex. Tontine, Caisse…"><button class="btn" data-a="aadd">Ajouter le compte</button><div class="err">'+esc(err)+"</div></div>";
+h+='<h2>Mes données</h2><div class="card"><p class="mut" style="margin-top:0">Vos données vous appartiennent. Sauvegardez-les ou exportez-les quand vous voulez, gratuitement.</p><button class="btn" data-a="data">Sauvegarde et export</button></div>';
+h+='<h2>À propos de Money Track</h2><div class="card mut">Money Track est un journal numérique simplifié de comptabilité. Il permet d’enregistrer et de suivre ses opérations financières. Money Track n’est pas un portefeuille électronique et ne détient ni ne transfère votre argent.<br><br><b style="color:var(--txt)">Vos données</b> : enregistrées sur un serveur sécurisé, liées à votre compte, jamais vendues ni partagées.</div>';
+h+='<p class="mut">Connecté : '+esc(U?U.email:"")+'</p><button class="btn ghost" data-a="logout">Se déconnecter</button><div style="height:8px"></div>';return h+'<button class="btn ghost" data-a="reset">'+(confirm1=="reset"?"Confirmer : tout effacer":"Réinitialiser les données")+"</button>"}
+function render(){if(!U){return authRender()}document.getElementById("nav").style.display="";document.getElementById("qa").style.display="";if(busy){document.getElementById("v").innerHTML='<p class="mut">Chargement…</p>';return}document.body.className=tab;document.getElementById("v").innerHTML={home:home,ops:ops,rep:rep,set:setg}[tab]();document.getElementById("nav").innerHTML=TABS.map(function(t){return'<button class="'+(tab==t[0]?"on":"")+'" data-a="tab" data-v="'+t[0]+'"><b class="ic">'+t[2]+"</b>"+t[1]+"</button>"}).join("")}
+function open(h){document.getElementById("form").innerHTML=h;document.getElementById("sheet").classList.add("open")}
+function g(id){var e=document.getElementById(id);return e?e.value:""}
+function msg(m){var d=document.getElementById("f-err");if(d)d.textContent=m}
+function opt(a,sel){return a.map(function(x){return'<option value="'+(x.id||x)+'"'+((x.id||x)==sel?" selected":"")+">"+esc(x.name||x)+"</option>"}).join("")}
+function sheet(){var acc=S.last&&S.accounts.some(function(a){return a.id==S.last})?S.last:S.accounts[0].id;
+open('<h2 style="margin-top:0">Nouvelle opération</h2><div class="seg">'+[["in","Entrée"],["out","Sortie"],["tr","Transfert"]].map(function(t){return'<button class="'+(type==t[0]?"on":"")+'" data-a="type" data-v="'+t[0]+'">'+t[1]+"</button>"}).join("")+'</div><label>Montant (FCFA)</label><input id="f-amt" type="number" inputmode="numeric" min="1"><label>'+(type=="tr"?"Compte source":"Compte")+'</label><select id="f-acc">'+opt(S.accounts,acc)+"</select>"+(type=="tr"?'<label>Compte destination</label><select id="f-to">'+opt(S.accounts,(S.accounts[1]||{}).id)+"</select>":'<label>Catégorie</label><select id="f-cat">'+opt(CATS[type])+"</select>")+'<label>Description</label><input id="f-desc" placeholder="Facultatif"><label>Date de l’opération (aujourd’hui : '+longDate(today)+')</label><input id="f-date" type="date" value="'+today+'"><div class="err" id="f-err"></div><button class="btn" data-a="save">Enregistrer</button><button class="btn ghost" style="margin-top:8px" data-a="close">Annuler</button>')}
+function goalSheet(){var G=S.goal||{name:"",target:"",saved:0};
+open('<h2 style="margin-top:0">Objectif d’épargne</h2><p class="mut">Cet argent reste dans vos comptes : Money Track le note, il ne le déplace pas.</p><label>Projet</label><input id="g-name" value="'+esc(G.name)+'" placeholder="Ex. Acheter un téléphone"><label>Montant à atteindre (FCFA)</label><input id="g-target" type="number" inputmode="numeric" value="'+G.target+'"><label>Déjà épargné : '+fmt(G.saved)+' — ajouter (FCFA)</label><input id="g-add" type="number" inputmode="numeric" placeholder="0"><div class="err" id="f-err"></div><button class="btn" data-a="gsave">Enregistrer</button>'+(S.goal?'<button class="btn ghost" style="margin-top:8px" data-a="gdel">'+(confirm1=="goal"?"Confirmer la suppression":"Supprimer l’objectif")+"</button>":"")+'<button class="btn ghost" style="margin-top:8px" data-a="close">Fermer</button>')}
+function csv(){var q=function(s){return'"'+String(s||"").replace(/"/g,'""')+'"'};return"date,type,montant,compte,vers,categorie,description\n"+sorted().map(function(o){return[o.date,{in:"entree",out:"depense",tr:"transfert"}[o.type],o.amount,q(an(o.acc)),q(o.to?an(o.to):""),q(o.cat),q(o.desc)].join(",")}).join("\n")}
+function dataSheet(txt,note){open('<h2 style="margin-top:0">Sauvegarde et export</h2><p class="mut">Copiez ce texte pour garder une copie de vos données (message à vous-même, e-mail).</p><textarea id="d-box" rows="8">'+esc(txt||JSON.stringify(S))+'</textarea><div class="err" id="f-err">'+esc(note||"")+'</div><div class="grid"><button class="btn" data-a="copy">Copier</button><button class="btn ghost" data-a="csv">Export CSV'+(pro()?"":" 🔒")+'</button></div><button class="btn ghost" style="margin-top:8px" data-a="close">Fermer</button>')}
+function closeSheet(){document.getElementById("sheet").classList.remove("open");render()}
+function mapOp(r){return{id:r.id,type:r.type,amount:+r.amount,acc:r.account_id,to:r.to_account_id||"",cat:r.category,desc:r.description,date:r.op_date}}
+function db(p,ok){p.then(function(r){if(r.error){var e=document.getElementById("f-err");if(e&&document.getElementById("sheet").classList.contains("open"))e.textContent=r.error.message;else{err=r.error.message;render()}return}ok(r.data)}).catch(function(x){var e=document.getElementById("f-err");if(e)e.textContent="Connexion impossible. Vérifiez votre réseau."})}
+async function loadAll(){busy=true;var r=await Promise.all([sb.from("profiles").select("plan,plan_until").maybeSingle(),sb.from("accounts").select("*").order("created_at"),sb.from("operations").select("*").order("op_date",{ascending:false}).limit(5000),sb.from("goals").select("*").order("created_at").limit(1)]);
+var e=r[0].error||r[1].error||r[2].error||r[3].error;if(e)err=e.message;
+var p=r[0].data;S.plan=(p&&p.plan)||"basic";if(S.plan!="basic"&&p.plan_until&&new Date(p.plan_until)<new Date())S.plan="basic";
+S.accounts=(r[1].data||[]).map(function(a){return{id:a.id,name:a.name,initial:+a.initial}});
+S.ops=(r[2].data||[]).map(mapOp);var gd=(r[3].data||[])[0];S.goal=gd?{id:gd.id,name:gd.name,target:+gd.target,saved:+gd.saved}:null;busy=false}
+function enter(){busy=true;render();loadAll().then(function(){render();if(!S.seen)trustSheet()}).catch(function(){busy=false;err="Connexion impossible. Vérifiez votre réseau.";render()})}
+async function resetAll(){var u=U.id,r=await sb.from("operations").delete().eq("user_id",u);if(!r.error)r=await sb.from("goals").delete().eq("user_id",u);if(!r.error)r=await sb.from("accounts").update({initial:0}).eq("user_id",u);if(r.error){err=r.error.message;render();return}await loadAll();render()}
+function authRender(){document.getElementById("nav").style.display="none";document.getElementById("qa").style.display="none";document.body.className="home";document.getElementById("v").innerHTML='<div class="pills"><b style="letter-spacing:.2em;font-size:13px">MONEY TRACK</b></div><div class="big" style="font-size:34px">Bienvenue</div><p class="mut">Votre journal numérique de comptabilité simplifiée. Vos données sont liées à votre compte et ne sont ni vendues ni partagées.</p><div class="card"><label>E-mail</label><input id="a-mail" type="email" autocomplete="email" value="'+esc(amail)+'"><label>Mot de passe (8 caractères minimum)</label><input id="a-pw" type="password" autocomplete="current-password"><div class="err" id="a-err">'+esc(am)+'</div><button class="btn" data-a="login">Se connecter</button><button class="btn ghost" style="margin-top:8px" data-a="signup">Créer mon compte</button></div><p class="mut" style="text-align:center">Money Track ne détient ni ne transfère votre argent.</p>'}
+function authGo(k){var m=g("a-mail").trim(),p=g("a-pw");amail=m;if(!m||p.length<8){am="Saisissez un e-mail et un mot de passe de 8 caractères minimum.";return authRender()}
+am="Un instant…";authRender();var f=k=="login"?sb.auth.signInWithPassword({email:m,password:p}):sb.auth.signUp({email:m,password:p});
+f.then(function(r){if(r.error){am=r.error.message;return authRender()}var s=r.data&&r.data.session;if(!s){am="Compte créé. Ouvrez l’e-mail de confirmation que nous venons d’envoyer, puis revenez vous connecter.";return authRender()}am="";U=s.user;enter()}).catch(function(){am="Connexion impossible. Vérifiez votre réseau.";authRender()})}
+document.addEventListener("click",function(ev){var b=ev.target.closest("[data-a]");if(!b)return;var a=b.dataset.a,v=b.dataset.v,id=b.dataset.id;
+if(a=="tab"){tab=v;confirm1="";err="";render();window.scrollTo(0,0)}
+else if(a=="add"){type=v;sheet()}
+else if(a=="type"){var k=[g("f-amt"),g("f-desc")];type=v;sheet();document.getElementById("f-amt").value=k[0];document.getElementById("f-desc").value=k[1]}
+else if(a=="close"){confirm1="";document.getElementById("sheet").classList.remove("open");render()}
+else if(a=="save"){var amt=+g("f-amt"),acc=g("f-acc"),to=g("f-to");
+if(!(amt>0))return msg("Saisissez un montant supérieur à 0.");
+if(type=="tr"&&acc==to)return msg("Choisissez deux comptes différents.");
+S.last=acc;db(sb.from("operations").insert({type:type,amount:amt,account_id:acc,to_account_id:type=="tr"?to:null,category:type=="tr"?"":g("f-cat"),description:g("f-desc").trim(),op_date:g("f-date")||today}).select().single(),function(d){S.ops.push(mapOp(d));closeSheet()})}
+else if(a=="del"){if(confirm1==id){confirm1="";db(sb.from("operations").delete().eq("id",id),function(){S.ops=S.ops.filter(function(o){return o.id!=id});render()})}else{confirm1=id;render()}}
+else if(a=="per"){per=v;render()}
+else if(a=="aadd"){var n=g("newacc").trim();if(!pro()&&S.accounts.length>=LIM){err="Le Basic permet "+LIM+" comptes. Premium permet d’en ajouter autant que vous voulez.";return render()}if(!n){err="Saisissez un nom de compte.";render()}else{err="";db(sb.from("accounts").insert({name:n}).select().single(),function(d){S.accounts.push({id:d.id,name:d.name,initial:+d.initial});render()})}}
+else if(a=="adel"){if(S.ops.some(function(o){return o.acc==id||o.to==id})){err="Ce compte a des opérations : il ne peut pas être supprimé.";confirm1=""}else if(confirm1==id){confirm1="";err="";return db(sb.from("accounts").delete().eq("id",id),function(){S.accounts=S.accounts.filter(function(x){return x.id!=id});render()})}else{confirm1=id;err=""}render()}
+else if(a=="reset"){if(confirm1=="reset"){confirm1="";resetAll()}else{confirm1="reset";render()}}
+else if(a=="goal"){confirm1="";goalSheet()}
+else if(a=="gsave"){var nm=g("g-name").trim(),tg=+g("g-target"),ad=+g("g-add")||0;if(!nm||!(tg>0))return msg("Indiquez un projet et un montant à atteindre.");var row={name:nm,target:tg,saved:Math.max(0,((S.goal&&S.goal.saved)||0)+ad)};db(S.goal&&S.goal.id?sb.from("goals").update(row).eq("id",S.goal.id).select().single():sb.from("goals").insert(row).select().single(),function(d){S.goal={id:d.id,name:d.name,target:+d.target,saved:+d.saved};closeSheet()})}
+else if(a=="gdel"){if(confirm1=="goal"){confirm1="";db(sb.from("goals").delete().eq("id",S.goal.id),function(){S.goal=null;closeSheet()})}else{confirm1="goal";goalSheet()}}
+else if(a=="plans"){planSheet()}
+else if(a=="login"||a=="signup"){authGo(a)}
+else if(a=="logout"){sb.auth.signOut().then(function(){U=null;S={accounts:[],ops:[],goal:null,last:"",plan:"basic",seen:S.seen};tab="home";render()})}
+else if(a=="trust"){trustSheet()}
+else if(a=="data"){dataSheet()}
+else if(a=="csv"){if(!pro())return msg("L’export CSV fait partie de Premium. La sauvegarde complète reste gratuite.");dataSheet(csv(),"Export CSV prêt à copier.")}
+else if(a=="copy"){var bx=document.getElementById("d-box");bx.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}msg(ok?"Copié.":"Sélectionnez le texte et copiez-le manuellement.")}
+});
+document.addEventListener("change",function(ev){var t=ev.target,a=t.dataset.a,id=t.dataset.id;
+if(a=="ref"&&t.value){ref=t.value;render()}
+if(a=="aname"||a=="ainit"){var ac=S.accounts.filter(function(x){return x.id==id})[0],up={};if(a=="aname"&&t.value.trim())up.name=t.value.trim();if(a=="ainit")up.initial=Math.max(0,Math.round(+t.value||0));db(sb.from("accounts").update(up).eq("id",id),function(){for(var k in up)ac[k]=up[k];render()})}});
+sb.auth.getSession().then(function(r){var s=r.data&&r.data.session;if(s){U=s.user;enter()}else{busy=false;render()}});
+</script>
+</body>
+</html>
